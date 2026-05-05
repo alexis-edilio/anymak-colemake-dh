@@ -142,7 +142,7 @@ legend:
   esc       1  2  3  4  5  6              7  8  9  0  -  =         bspc
   esc  q  @w_del  @f_ret  p  b            j  (chord chords_colemak_dh l)  (chord chords_colemak_dh u)  (chord chords_colemak_dh y)  ;  [          XX  del
   @sym a  r  s  t  g                      m  n  e  i  o  @sym      ret
-  @isft @isft @xwin  @calt  @dctrl  v     z  k  @hctrl  @commaalt  @dotwin  @isft XX
+  @isft @zsft @xwin  @calt  @dctrl  v     XX  k  @hctrl  @commaalt  @dotwin  @isft XX
   lctl lmet lalt            @spacefn           ralt rmet rctl
   @spacefn
 )
@@ -158,7 +158,7 @@ legend:
   esc       1  2  3  4  5  6              @circonflex  8  9  @tilde  -  =         bspc
   esc  q  w  f  p  b                      j  l  u  y  ;  [                        XX  del
   @sym a  r  s  t  g                      m  n  e  i  o  @sym                     ret
-  @isft  @isft x  c  d  v                 z  k  h  ,  .  @isft                    XX
+  @isft  @zsft x  c  d  v                 XX  k  h  ,  .  @isft                    XX
   lctl lmet lalt            @spacefn           ralt rmet rctl
   @spacefn
 )
@@ -254,7 +254,7 @@ legend:
 ;;
 ;; ENTER CHORD  (combo-timeout)
 ;;
-;;   Milliseconds within which all three chord keys (D+C+L = right hand index, middle,
+;;   Milliseconds within which all three chord keys (L+U+Y = right hand index, middle,
 ;;   ring fingers) must be pressed to trigger Enter. 
 ;;   Smaller value = harder to trigger accidentally. 
 ;;   Larger value = easier to trigger intentionally but riskier.
@@ -264,7 +264,7 @@ legend:
 ;;     Average typist:      10–15 ms
 ;;     Slow / new typist:   15–20 ms
 ;;
-;;   WARNING: do not exceed ~20 ms. Fast inward rolls on d/c/l can then
+;;   WARNING: do not exceed ~20 ms. Fast inward rolls on l/u/y can then
 ;;   accidentally trigger Enter. Missing the chord produces the letters instead
 ;;   -- easy to undo. Accidental Enter can be irreversible.
 ;;   For that reason I personally prefer a very tight window of 6 ms, which is still
@@ -363,9 +363,10 @@ legend:
    (multi (release-key lsft) (release-key rsft) (macro S-' spc))  ;; " double quote (shifted)
    (lsft rsft))
 
-;; ---------------------- Home row mods on bottom row  - base layer --------------
-;; Keep the original anymak bottom-row mod positions, but update the tap outputs
-;; to match Colemak-DH on those same keys.
+;; ---------------------- Bottom row on the base layer -----------------------------
+;; Keep the original bottom-row mod positions, restore the inactive B key, and put
+;; the z/shift dual-role on the ISO extra key.
+  zsft (tap-hold-release $tap-timeout $hold-timeout z @oss)
   xwin (tap-hold-release $tap-timeout $hold-timeout x lmet)
   calt (tap-hold-release $tap-timeout $hold-timeout c lalt)
   dctrl (tap-hold-release $tap-timeout $hold-timeout d lctl)

@@ -1,6 +1,10 @@
 # anymak:Colemak-DH README
 
-This document explains every intentional difference between [kanata.kbd](kanata.kbd#L1) and [kanata-colemak-dh.kbd](kanata-colemak-dh.kbd#L1).
+This document explains every intentional difference between [kanata.kbd](kanata.kbd#L1) and the anymak-based Colemak-DH variants in this workspace.
+
+- The ISO variant is [kanata-colemak-dh-iso.kbd](kanata-colemak-dh-iso.kbd#L1).
+- The ANSI companion is [kanata-colemak-dh-ansi.kbd](kanata-colemak-dh-ansi.kbd#L1).
+- The older [kanata-colemak-dh.kbd](kanata-colemak-dh.kbd#L1) file is kept as a content-identical ISO alias.
 
 The short version is simple:
 
@@ -9,14 +13,18 @@ The short version is simple:
 - Only alpha-dependent behavior was changed.
 - Symbol, navigation, timing, one-shot, shortcut, and override logic were left alone.
 
-Because the anymak file has a lot of position-based behavior, the Colemak-DH variant is not a pure stock Colemak-DH clone. It is better described as "anymak with a Colemak-DH alpha layer".
+Because the anymak file has a lot of position-based behavior, these Colemak-DH variants are not pure stock Colemak-DH clones. They are better described as "anymak with a Colemak-DH alpha layer".
 
 ## Scope of this comparison
 
-This README compares the current files in this workspace:
+This README primarily compares the current ISO file against the base anymak file:
 
 - Base file: [kanata.kbd](kanata.kbd#L141)
-- Variant file: [kanata-colemak-dh.kbd](kanata-colemak-dh.kbd#L141)
+- ISO variant: [kanata-colemak-dh-iso.kbd](kanata-colemak-dh-iso.kbd#L141)
+- ANSI companion: [kanata-colemak-dh-ansi.kbd](kanata-colemak-dh-ansi.kbd#L1)
+- ISO alias kept for compatibility: [kanata-colemak-dh.kbd](kanata-colemak-dh.kbd#L141)
+
+Unless a section says otherwise, the detailed tables below refer to the ISO file. The ANSI companion keeps the same anymak logic and alpha taps, but removes `IntlBackslash` from `defsrc` and moves the `z/shift` dual-role onto physical left Shift. In both variants, `@zsft` taps `z` and holds the shifted layer behavior. Most line-specific links below still target [kanata-colemak-dh.kbd](kanata-colemak-dh.kbd#L1), because that compatibility alias is content-identical to [kanata-colemak-dh-iso.kbd](kanata-colemak-dh-iso.kbd#L1).
 
 All position names below refer to the physical keys from `defsrc` in both files, not to the characters they produce. So "physical W key" means the key declared as `w` in `defsrc`, regardless of what letter that key outputs in a given layer.
 
@@ -24,15 +32,16 @@ All position names below refer to the physical keys from `defsrc` in both files,
 
 These parts changed:
 
-- The file banner comment was retitled for the Colemak-DH variant.
+- The file banner comments were retitled for the Colemak-DH variants.
 - The default base layer was renamed from `ende` to `colemak_dh`.
 - The base alpha taps were remapped from the anymak:END alpha arrangement to a Colemak-DH-oriented arrangement.
 - The `shifted` layer was updated to mirror those new alpha taps.
 - The Enter chord was changed from `d c l` to `l u y`, while keeping the same physical three-finger position on the keyboard.
 - Alpha-dependent dual-role aliases were renamed and retargeted so their tap outputs match the new alpha layer.
-- The original inactive physical B position is no longer inactive; it now outputs `z`.
+- The ISO variant puts the `z/shift` dual-role on `IntlBackslash`; the ANSI companion puts the same dual-role on physical left Shift.
+- The original inactive physical B position stays inactive in both variants.
 
-These parts did not change:
+These parts did not change in the ISO variant:
 
 - `defcfg` and `defvirtualkeys`
 - `defsrc`
@@ -149,28 +158,32 @@ Physical keys covered here:
 
 This row is where the most anymak-specific behavior still shows through. These are not plain letters; several keys are dual-role mod keys or smart-shift keys.
 
-| Physical key | Base anymak output | Colemak-DH variant output | Notes |
+| Physical key | Base anymak output | ISO Colemak-DH output | Notes |
 | --- | --- | --- | --- |
-| `lsft` | `@isft` | `@isft` | Unchanged |
-| `IntlBackslash` | `@isft` | `@isft` | Unchanged |
+| `lsft` | `@isft` | `@isft` | Left Shift stays smart shift in the ISO file |
+| `IntlBackslash` | `@isft` | `@zsft` = tap `z`, hold smart shift | The ISO extra key now carries the `z/shift` role |
 | `z` | `@zwin` = tap `z`, hold `lmet` | `@xwin` = tap `x`, hold `lmet` | Hold stayed the same, tap changed |
 | `x` | `@aalt` = tap apostrophe, hold `lalt` | `@calt` = tap `c`, hold `lalt` | Hold stayed the same, tap changed |
-| `c` | `@.ctrl` = tap `.`, hold `lctl` | `@dctrl` = tap `d`, hold `lctl` | Hold stayed the same, tap changed |
+| `c` | `@.ctrl` = tap `.` , hold `lctl` | `@dctrl` = tap `d`, hold `lctl` | Hold stayed the same, tap changed |
 | `v` | `x` | `v` | Alpha remap |
-| `b` | `XX` | `z` | Original inactive B position is no longer inactive |
+| `b` | `XX` | `XX` | The inactive B position is preserved |
 | `n` | `b` | `k` | Alpha remap |
 | `m` | `@pctrl` = tap `p`, hold `rctl` | `@hctrl` = tap `h`, hold `rctl` | Hold stayed the same, tap changed |
 | `,` | `@malt` = tap `m`, hold `lalt` | `@commaalt` = tap `,`, hold `lalt` | Hold stayed the same, tap changed |
-| `.` | `@wwin` = tap `w`, hold `rmet` | `@dotwin` = tap `.`, hold `rmet` | Hold stayed the same, tap changed |
+| `.` | `@wwin` = tap `w`, hold `rmet` | `@dotwin` = tap `.` , hold `rmet` | Hold stayed the same, tap changed |
 | `/` | `@isft` | `@isft` | Unchanged |
 | `rsft` | `XX` | `XX` | Unchanged |
 
 Row summary by tap output:
 
 - Base anymak: `z ' . x _ b p m w` plus `@isft`
-- Colemak-DH variant: `x c d v z k h , .` plus `@isft`
+- ISO Colemak-DH variant: `z x c d v _ k h , .` plus smart shift on `lsft` and `/`
 
-The most important structural consequence on this row is that the original anymak choice to leave the physical B key inactive was not preserved. The Colemak-DH variant uses that position for `z`.
+ANSI companion difference:
+
+- [kanata-colemak-dh-ansi.kbd](kanata-colemak-dh-ansi.kbd#L1) removes `IntlBackslash` from `defsrc`.
+- In the ANSI file, the same `@zsft` dual-role sits on physical `lsft` instead of `IntlBackslash`.
+- The physical B position is inactive in both variants.
 
 ## 3. The shifted layer was updated to mirror the new alpha taps
 
@@ -192,7 +205,10 @@ What changed is only the alpha tap content inside that layer so it mirrors the n
 
 - Top row changed from `q k o u y   v d c l f j` to `q w f p b   j l u y ; [`
 - Home row changed from `h a e i , g   t r n s` to `a r s t g m   n e i o`
-- Bottom row changed from `z ' . x _ b p m w` to `x c d v z k h , .`
+- Bottom row changed from `z ' . x _ b p m w` to `z x c d v _ k h , .`
+
+In the ISO file, that `z` tap lives on `IntlBackslash`.
+In the ANSI companion, the same `z` tap lives on physical left Shift.
 
 Nothing else in the shifted layer changed.
 
@@ -220,7 +236,7 @@ What stayed the same:
 - It still triggers `ret`.
 - It still uses the same timeout variable, `$combo-timeout`.
 
-This was changed correctly at the real `defchords` block, but there is one inherited documentation mismatch inside the variant file: the long timing guide still mentions `D+C+L` in prose. The actual chord implementation is `L+U+Y`.
+The real `defchords` block and the timing guide now both use `L+U+Y`, so the prose and implementation match.
 
 ## 5. Dual-role aliases were renamed and retargeted only where the tap letter changed
 
@@ -248,6 +264,8 @@ Variant definitions:
 
 ### 5.2 Bottom-row mod aliases
 
+In addition to the renamed aliases below, both variants add `zsft`: in the ISO file it lives on `IntlBackslash`, and in the ANSI file it lives on physical `lsft`. It taps `z` and holds the same smart-shift behavior used elsewhere in anymak.
+
 | Base alias | Variant alias | Physical position in base layer | What changed |
 | --- | --- | --- | --- |
 | `zwin` | `xwin` | Physical `z` key | Tap `z` -> `x`, hold stayed `lmet` |
@@ -258,6 +276,9 @@ Variant definitions:
 | `wwin` | `dotwin` | Physical `.` key | Tap `w` -> `.`, hold stayed `rmet` |
 
 Variant definitions:
+
+- [kanata-colemak-dh.kbd](kanata-colemak-dh.kbd#L369) for `zsft` in the ISO file
+- [kanata-colemak-dh-ansi.kbd](kanata-colemak-dh-ansi.kbd#L276) for `zsft` in the ANSI file
 
 - [kanata-colemak-dh.kbd](kanata-colemak-dh.kbd#L369)
 - [kanata-colemak-dh.kbd](kanata-colemak-dh.kbd#L370)
@@ -320,13 +341,15 @@ These are the user-visible consequences of the diff.
 - The slash physical key is still smart shift, not slash.
 - The navigation layer is still exactly where anymak expects it.
 - The symbol layer is still where anymak expects it.
-- The modifier holds on the bottom row are still on the same physical keys as before.
+- The modifier holds on the bottom row mostly stay on the same physical keys; the new exception is the `z/shift` dual-role, which sits on `IntlBackslash` for ISO and left Shift for ANSI.
 
 ### 7.3 The biggest non-obvious difference from base anymak
 
-The original anymak file deliberately left the physical B position inactive. The Colemak-DH variant does not. It uses that physical key for `z`.
+The original anymak file deliberately left the physical B position inactive. Both Colemak-DH variants now preserve that decision again.
 
-That is the main place where preserving "all anymak features" collided with fitting a Colemak-DH alpha arrangement into the existing anymak shell.
+The non-obvious difference is instead where `z` lives: on the ISO extra key in [kanata-colemak-dh.kbd](kanata-colemak-dh.kbd#L145), and on left Shift in [kanata-colemak-dh-ansi.kbd](kanata-colemak-dh-ansi.kbd#L51).
+
+That is the main place where fitting a Colemak-DH alpha arrangement into the existing anymak shell now differs between the ISO and ANSI files.
 
 ## 8. If you want to audit the diff quickly
 

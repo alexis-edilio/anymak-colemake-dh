@@ -1,0 +1,454 @@
+#|
+anymak:Colemak-DH ISO -- original anymak features with the alpha layer adapted to Colemak-DH
+ Derived from the anymak:END Kanata config.
+ Umlauts, Trema and accents needed for German and Dutch are easily accesible (only 2 keystrokes needed), 
+    while French and Spanish are also supported as second priority language,
+    accents  ~ ` ^ realized as dead keys on symbol layer (3 key strokes needed, including the character key).
+   
+ anymak:END consists of the END alphanumeric base layer and includes two additional non-standard layers:
+   - Navigation layer on the space-key (space-fn), including shortcuts like copy/ paste and
+     easy to reach positions for Enter, Backspace, Delete, Insert and more
+   - an extra character layer for symbols and umlauts and more
+ 
+ To use the layout activate the "US International" keyboard layout in Windows.
+    (Linux and MacOS work the same. I use it on Linux myself as well, not tested by me on macOS, but should work similar!)
+
+ Depedencies -- used additional programs, which are in my startup folder on Windows - to make the layout fully functional:
+  - Clipangel Clipboard manager
+  - Text Expander espanso (espanso.org)
+  - Everything search tool (voidtools.com)
+Change the three relavent key-shortcuts in the kanata layout, if you use other programs for these functions or want to use
+  other key-combinations or shortcuts.
+
+
+Version 50 | 2026-05-02
+
+Changelog:
+
+legend:
++ added
+- removed
+~ changed
+
++ added !? \ and Umlaute                                                                                    2024-07-22
++ home row mods in bottom row
++ °                                                                                                         2024-07-23                         
+! fixed next tab shorcuts                                                                                   2024-07-26
+~ no transparent keys on layers XX
++ two space keys for split keyboards, by assinging F20 to the left thumb button in the keyboard hardware
+    and in Kanata asigning that to spacefn
++ spaceFn-layer: ESC on thumb keys of Voyager, left or right -- both trigger ESC with the other thumb hold down                  
++ Alt-tab as shorcut on layer working with hold alt                                                         2024-07-27
++ space in sym-layer
+~ lsft set to transparent on navigation layer, to allow marking of text with movements combined             2024-07-28
++ paste shortcut S-C-v for ClipAngel (on hold)
+~ copy/ paste shortcuts to homerow position                                                                 2024-09-08
++ Tab in SpaceFn layer
+~ Tab-key to ESC
+
+~ one-shot shift replaced with one-shot shift and hold as shift -> results that order of HRM and Shift      2024-09-09
+ is not relevant any longer, otherwise HRM would need to be pressed before Shift for mult-key combos
+  (isft = intelligent shift)
++ CAPSWORD                                                                                                  2025-01-14
+- Shortcut for espanso (Alt+Space) 
+~ SpaceFN to tap-hold-release  (saver than tap-hold-press, but still allows super-fast SpaceFN combos)      2024-01-25
+~ SpaceFN tap-timeout = 0, to disable repeating space -- no benefit, but seldomly triggered unwanted
++ on SpaceFN layer: /-key position ⇒ tap: end, hold: Left-Shift; 
+    allows to reverse Tab-action by comfortably holding shift on the right side                             2025-01-26
++ Left-Shift on sym layer  (for upward scrolling with held space)
+~ disabled override-release-on-activation to allow autorepeat for devoverrides (shift override remapping)   2025-03-07
+~ changed some symbol positions on shifted numbers, now possible with Kanata 1.8                                                 
++ added shift-layer to define some shift-overrides, which were not possible via defoverrides                2025-03-09
++ added VK_OEM_102 key = IntlBackslash, which is the extra key on an ISO keyboard                           2025-04-05
+      with the definitions for all layers, results in the >-key on a German keyboard not to output a
+      Backslash, but Shift. The standard left shift key is not altererd and still does output Shift as well.
+~ changed one-shot to one-shot-press-pcancel, to allow to stop a one-shot action, before execution          2025-05-02
+~ changed time-outs to variables in the beginning of the file, to speed up / ease customization of the 
+      time-out settings
+~ cleanup of complete script to make it clearer and more robust:                                            2025-11-27
+    - removed PrintScreen and all media key definitions, because they might make problems and mess up
+        the kanata operation on some systems, instead use the media keys of the laptop or external keyboard
+    - removed changelog entries which were not relevant any longer
+    - removed unused code
+~ Shift-F10 changed to 'menu' (same function, but works likely more reliable)                               2025-01-15
++ added combo for Enter (dcl = three-finger combo with very tight time-out to avoid mistriggers             2026-01-24
+~ changed shortuct for ClipAngel paste to Ctrl-shift-alt-v, to avoid conflicts with other programs    
+~ cleaned up some not used commands, typos...   
+~ split hold-timeout into hold-timeout (mods/hold-actions) and hold-timeout-nav (navigation layer),         2026-03-19
+      renamed time-out-long to capsword-timeout, added comprehensive timing tuning guide in defvar block
+~ added more comments and explanations, to make it easier to understand and customize the layout
+~ renamed fn2 to sym, because the name sym is more intuitive for the symbol layer.
++ added newtab shortcut (tap: ctrl-t, hold: ctrl-shift-a for Brave browser to search tab group)             2026-03-24
+~ bottom-row mods changed from tap-hold to tap-hold-release to reduce accidental
+    modifier triggers during fast typing
+~ end_sft changed to tap-hold-release for same reason
++ added hold-action on the base layer for the o and k keys (o_ret and k_del), to allow one-handed           2026-03-26
+    use of Enter and Delete while the other hand is on the mouse
+- unused at-variable as unicode symbol (using S-2 instead)                                                  2026-03-31
+~ major refactoring: all unicode-chars now accessed via direct keyboard input (US Intl. keyboard active!)   2026-04-12
+    Reason is to make the config more robust. Espanso does not recognize triggers which are unicode-
+    chars output by Kanata. Espanso does recognize the same characters as plain keyboard input altough!
++ added left shift on the nav-layer (instead of transparent), to allow to mark text with movement           2026-05-01
+    commands like ctrl-right, which is not possible with transparent shift and requires to hold shift
+    before entering the navigation layer. Now you can hold shift before or after entering the nav-layer,
+    which is more flexible.  
++ added recovery shortcut (relmod) on the nav-layer (right of the Right-Shift key) for hanging modifier     2026-05-02
+    keys (potential Win LLHook problem)                          
+~ nav-layer defintion with safeguard is to also release the virtual key at the start of spacefn activation,
+    so that any previously leaked state from a prior use is cleared before re-pressing.
+    This is defensive: if a prior alt-tab cycle leaked Alt, the next spacefn hold clears it immediately
+    before activating the nav layer. It costs nothing if Alt was already released.
+
+|#
+
+;; ======================================= Setup ======================================
+
+;; Comments are prefixed by double-semicolon. A single semicolon is parsed as the
+;; keyboard key. Comments are ignored for the configuration file.
+
+(defcfg
+  process-unmapped-keys yes
+  ;; override-release-on-activation yes  ;; was needed to remap shifted output, prior to Kanata 1.8, but had the problem that autorepeat did not work then for those keys.
+  concurrent-tap-hold yes ;; needed for Combos to work
+)
+
+
+;; Virtual keys
+(defvirtualkeys alt lalt )  ;; needed for alt-tab to work on layer, realized with multi and macro definitions
+
+;; Only one defsrc is allowed.
+;;
+;; defsrc defines the keys that will be intercepted by kanata. The order of the
+;; keys matches with deflayer declarations and all deflayer declarations must
+;; have the same number of keys as defsrc. Any keys not listed in defsrc will
+;; be passed straight to the operating system.
+;; all layout definitions are formatted to reflect the 4 row x 6 columns per hand key positions plus the extra keys an a standard (60 %) keyboard
+(defsrc
+  grv      1  2  3  4  5  6       7  8  9  0  -  =            bspc
+  tab  q  w  e  r  t              y  u  i  o  p  [            ]  \
+  caps a  s  d  f  g              h  j  k  l  ;  '            ret
+  lsft IntlBackslash   z  x  c  v  b              n  m  ,  .  /  rsft
+  lctl lmet lalt           spc            ralt rmet rctl
+  f20  ;; extra key defined to allow defining (and adressing) two space keys on a split keyboard, like UHK or Corne, Voyager, Lily58 and the like
+)
+
+;; ============================ layers ================================
+
+;; The first layer defined is the layer that will be active by default when
+;; kanata starts up. This variant keeps the anymak features but swaps the alpha
+;; layer to Colemak-DH.
+
+(deflayer colemak_dh ;; base layer
+  esc       1  2  3  4  5  6              7  8  9  0  -  =         bspc
+  esc  q  @w_del  @f_ret  p  b            j  (chord chords_colemak_dh l)  (chord chords_colemak_dh u)  (chord chords_colemak_dh y)  ;  [          XX  del
+  @sym a  r  s  t  g                      m  n  e  i  o  @sym      ret
+  @isft @zsft @xwin  @calt  @dctrl  v     XX  k  @hctrl  @commaalt  @dotwin  @isft XX
+  lctl lmet lalt            @spacefn           ralt rmet rctl
+  @spacefn
+)
+
+;; The anymak:END layout needs to override some of the shifted outputs of the US International layout, which is the base layout for this configuration.
+;; Unfortunately, this is not possible via defoverrides for all keys, because of the circular reference that would be created then.
+;; The shift override is needed for the circonflex and tilde on the shifted number keys, which are dead keys in the US International layout,
+;; but I prefer to have them as normal characters.
+;; The following layer, the shifted layer, is activated by the one-shot shift key (@oss) defined in the defalias block below.
+;; It is mostly a copy of base layer, except S-7 and S-0 redefined (circonflex and tilde as character, not dead key) - this is shift override part 1
+;; Other shift overrides are defined in the defoverrides block below, which is more suitable for simple key swaps, like = and +.
+(deflayer shifted  
+  esc       1  2  3  4  5  6              @circonflex  8  9  @tilde  -  =         bspc
+  esc  q  w  f  p  b                      j  l  u  y  ;  [                        XX  del
+  @sym a  r  s  t  g                      m  n  e  i  o  @sym                     ret
+  @isft  @zsft x  c  d  v                 XX  k  h  ,  .  @isft                    XX
+  lctl lmet lalt            @spacefn           ralt rmet rctl
+  @spacefn
+)
+
+(deflayer symlayer ;; symbols and diacritics
+  XX      @pow1  @pow2  @pow3  @euro  @pounds  @yen            S-6  @less  @greater S-grv XX  XX                       XX
+          S-`  @capsword  S-2  @oe   @mu  @deg                 \  [  ]  '   grv  @ced                                 XX  XX 
+          XX @etr @itr @ae  @ue  @ss                    /   RS-9   S-0   S-=  -  S-9                           XX   ;; right side: / ( ) = - *  and non-transparent Enter
+          lsft lsft  XX  @curlbraceopen @curlbraceclose  XX  XX       @pipe   S-1  S-/ =  S--  XX    ;; right side: | ! ? + _ 
+  XX    XX    XX                    spc                        XX   XX   XX 
+  spc
+)
+
+;; navigation layer on space key, for navigation and shortcuts, aka spacefn layer.
+(deflayer navigation 
+  XX      f1  f2  f3  f4  f5  f6                  f7  f8  f9  f10  f11 f12                 XX
+  C-y  C-f   C-w  @newtab  C-S-tab  C-tab              menu  pgdn  return  ins  pgup  XX        XX  XX
+  C-z  M-S-f  C-c  @alttab  @paste  C-x           left  down  up  right  bspc  C-bspc      XX       ;; 2nd key: hotkey for Everything search program for Windows (see voidtools.com)
+  lsft  lsft C-a  tab  A-left  A-right XX                 home  C-left  del  C-right  @end_sft  @relmod
+  XX    XX    XX                   esc            XX    XX    XX
+  XX  ;; left hand space-bar on split keyboards: replace esc with XX to disable the second ESC access on the nav-layer in case you accidently close programs etc. ;-)
+;; lsft is set to transparent (_) to allow marking of words with movement commands like ctrl-right...
+) 
+
+;; =============================== global variables ==================================
+
+;; Timing values are in milliseconds. Adjusting these is the primary way to tune the layout to your typing style and speed.
+(defvar
+  hold-timeout     220   ;; PRIMARY TUNING VALUE for mods and all hold-actions; see guide below
+  tap-timeout      220   ;; keep equal to hold-timeout; see guide below
+  tap-timeout-zero   0   ;; disables double-tap-and-hold key-repeat; do not change
+
+  
+  hold-timeout-nav 200  ;; hold-timeout for Space navigation layer; see guide below
+                        ;; set slightly lower than hold-timeout to reduce accidental
+                        ;; nav-layer activation from Space+letter overlaps during fast typing.
+                        ;; Raise toward hold-timeout if nav-layer triggers feel unreliable.
+
+  one-shot-timeout 2500 ;; one-shot shift / sym layer cancel window; see guide below
+  capsword-timeout 2000 ;; CapsWord auto-off delay in ms; see guide below
+  combo-timeout       6 ;; Enter chord simultaneous-press window in ms; see guide below
+
+  ;; tap-dance-timeout 200  ;; uncomment when adding tap-dance features; see guide below
+)
+
+;;
+;; TIMING TUNING GUIDE
+;; ─────────────────────────────────────────────────────────────────────────────────
+;;
+;; BOTTOM-ROW MODS AND OTHER HOLD-ACTIONS  (hold-timeout, tap-timeout)
+;;
+;;   hold-timeout: milliseconds you must hold a dual-function key before the hold-
+;;   action activates (modifier, etc.). This is the
+;;   primary decision mechanism for all plain tap-hold keys in this config.
+;;
+;;   Always keep tap-timeout equal to hold-timeout. The tap-timeout controls the
+;;   double-tap-and-hold key-repeat window; mismatching the two values creates an
+;;   ambiguous timing gap with unpredictable results.
+;;
+;;   Typical starting points:
+;;     Fast typist  (100+ wpm) :  180–220 ms
+;;     Average      (60–100 wpm): 220–300 ms
+;;     Slow / new   (<60 wpm)  :  300–400 ms
+;;
+;;   SAFETY RULE: always err toward a higher value. An accidental modifier
+;;   (Ctrl, Alt, Win) can have irreversible consequences (sent email, closed
+;;   program, confirmed dialog). A missed hold-action is always easy to retry.
+;;   Raise in steps of 20–30 ms until accidental triggers disappear; only then
+;;   lower slightly if intentional holds feel sluggish.
+;;
+;;   All bottom-row mods in this config use tap-hold-RELEASE rather than
+;;   plain tap-hold, which eliminates misfires during fast typing rolls at
+;;   the cost of requiring the mod key to be fully released before the combo
+;;   completes. This is the recommended variant for alpha-position modifiers.
+;; 
+;; NAVIGATION LAYER  (hold-timeout-nav)
+;;
+;;   hold-timeout-nav: governs the navigation layer, accessed by holding the Space key.
+;;   This is also called the spacefn layer.  Unlike the plain
+;;   tap-hold keys above, spacefn uses tap-hold-RELEASE, meaning the layer
+;;   normally activates when a navigation key is pressed AND released while Space
+;;   is held -- the timer is only a fallback for when you hold Space without
+;;   pressing any other key.
+;;
+;;   Because the timer is a fallback rather than the primary mechanism, this
+;;   value is less safety-critical than hold-timeout: the worst-case misfire is
+;;   a plain space appearing slightly late, never an accidental destructive action.
+;;   For most users, keeping this equal to hold-timeout is the safest starting point.
+;;   Tuning it lower reduces accidental nav-layer activation from Space+letter overlaps
+;;   during fast typing, but increases the chance of Space releasing too early and
+;;   outputting a plain character instead of the intended nav-layer action.
+;;   Tune in small steps of 10-20 ms and test both directions before settling.
+;;
+;; ENTER CHORD  (combo-timeout)
+;;
+;;   Milliseconds within which all three chord keys (L+U+Y = right hand index, middle,
+;;   ring fingers) must be pressed to trigger Enter. 
+;;   Smaller value = harder to trigger accidentally. 
+;;   Larger value = easier to trigger intentionally but riskier.
+;;
+;;   Typical starting points:
+;;     Experienced typist:   6–8 ms
+;;     Average typist:      10–15 ms
+;;     Slow / new typist:   15–20 ms
+;;
+;;   WARNING: do not exceed ~20 ms. Fast inward rolls on l/u/y can then
+;;   accidentally trigger Enter. Missing the chord produces the letters instead
+;;   -- easy to undo. Accidental Enter can be irreversible.
+;;   For that reason I personally prefer a very tight window of 6 ms, which is still
+;;   reliably triggerable for me, but makes accidental triggers extremely unlikely.
+;;   If you are in doubt and want to surely avoid accidental triggers of ENTER,
+;;   set to 0 to disable the chord entirely.
+;;
+;; ONE-SHOT SHIFT / sym LAYER  (one-shot-timeout)
+;;
+;;   How long after pressing the one-shot key you still have time to press the next
+;;   (character) key.
+;;   Also a safety valve: an accidental one-shot press cancels itself after this
+;;   duration with no effect. 2500 ms suits all typical users; increase slightly
+;;   for very slow typists who pause between pressing Shift and the capital letter.
+;;
+;; CAPS WORD  (capsword-timeout)
+;;
+;;   How long CapsWord stays active after the last relevant keypress before
+;;   automatically turning off. Only increase this if you regularly pause mid-word
+;;   for more than 2 seconds.
+;;
+;; TAP-DANCE  (tap-dance-timeout) -- for future tap-dance features
+;;
+;;   How long Kanata waits after the first tap to decide whether a second tap is
+;;   coming before firing the single-tap action. Keep roughly equal to hold-timeout
+;;   as a starting point; tune independently if single taps feel sluggish or double-
+;;   taps are hard to trigger reliably. Prefer tap-dance-eager over tap-dance for
+;;   non-modifier keys to minimise perceived lag on single taps.
+;;   Recommended range: 150–250 ms.
+
+
+;; ================================ Combos ==================================
+;; Three-finger chord: pressing the same physical keys as the original D+C+L
+;; chord now emits L+U+Y and still triggers Enter.
+;; Timeout window is set by $combo-timeout (see global variables above).
+;; All three keys still work normally when pressed individually or in sequence.
+(defchords chords_colemak_dh $combo-timeout
+  (l)     l      
+  (u)     u      
+  (y)     y      
+  (l u y) ret    ;; three-finger chord: much safer than a two-finger chord for a high-risk key like Enter 
+                 ;; because the odds of accidentally pressing three specific keys simultaneously are very low,
+                 ;; especially with a tight timeout window
+)
+
+
+;; ================================ keys definitions ==================================
+
+;; ------------------------- defalias ---------------------------
+;; defalias is used to declare a shortcut for a more complicated action to keep
+;; the deflayer declarations clean and aligned. The alignment in deflayers is not
+;; necessary, but is strongly recommended for ease of understanding visually.
+;;
+;; Aliases are referred to by `@<aliasXXname>`.
+(defalias
+
+  ;; base-layer hold-actions
+  ;; left-hand for one-handed use (mouse right hand); hold behavior stays on the
+  ;; same physical positions while the tap outputs follow Colemak-DH.
+  f_ret (tap-hold $tap-timeout-zero $hold-timeout f Enter)  ;; tap: f, hold: Enter
+  w_del (tap-hold $tap-timeout-zero $hold-timeout w Delete)  ;; tap: w, hold: Delete
+  
+
+  ;; Navigation and shorcut layer
+  spacefn (tap-hold-release $tap-timeout-zero $hold-timeout-nav spc 
+  (multi ;; multi needed for alt-tab on layer
+    (on-press release-virtualkey alt)   ;; clear any leaked alt from a previous cycle, safety measure for potential LLHook issues, costs nothing if Alt is already released
+    (layer-while-held navigation) 
+    (on-release release-virtualkey alt)
+  ))
+
+  alttab (macro (on-press press-virtualkey alt) 10 tab) ;; needs a short delay to not trigger tab on the first press - 1 is fine, 5 or higher to be on the safe side
+
+  ;; tap = ctrl-v, on-hold: paste via ClipAngel (alt-ctrl-shift-v)
+  paste (tap-hold $tap-timeout-zero $hold-timeout C-v A-C-S-v)
+
+    ;; tap = ctrl-t new tab, on-hold: ctrl-shift-a search tab group in Brave browser
+  newtab (tap-hold $tap-timeout-zero $hold-timeout C-t C-S-a)
+
+  capsword (caps-word $capsword-timeout)
+
+  ;; bottom-row mod on the navigation layer for the end-key (right pinky bottom row), to work also as Shift when held,
+  ;; to allow to reverse the Tab-action on the nav-layer by comfortably holding shift on the right side, without the need to reach for the left shift key
+  end_sft (tap-hold-release $tap-timeout-zero $hold-timeout end lsft)  
+
+  ;; -------------------- one-shot keys -----------------------
+  oss (multi (one-shot $one-shot-timeout (layer-while-held shifted)) (one-shot-press-pcancel $one-shot-timeout lsft))
+  ;; one-shot shift which makes use of the 'shifted' layer, allowing to override shifted keys in a specific place!
+
+  sym (one-shot-press-pcancel $one-shot-timeout (layer-while-held symlayer))     ;; sym (extra chars and symbols) layer, as one-shot
+
+
+ ;; character definitions part 1 - apostrophe and double quote definitions
+  quote (fork
+   (macro (unmod ') spc)   ;; '  apostrophe (unshifted)
+   (multi (release-key lsft) (release-key rsft) (macro S-' spc))  ;; " double quote (shifted)
+   (lsft rsft))
+
+;; ---------------------- Bottom row on the base layer -----------------------------
+;; Keep the original bottom-row mod positions, restore the inactive B key, and put
+;; the z/shift dual-role on the ISO extra key.
+  zsft (tap-hold-release $tap-timeout $hold-timeout z @oss)
+  xwin (tap-hold-release $tap-timeout $hold-timeout x lmet)
+  calt (tap-hold-release $tap-timeout $hold-timeout c lalt)
+  dctrl (tap-hold-release $tap-timeout $hold-timeout d lctl)
+  hctrl (tap-hold-release $tap-timeout $hold-timeout h rctl)
+  commaalt (tap-hold-release $tap-timeout $hold-timeout , lalt)
+  dotwin (tap-hold-release $tap-timeout $hold-timeout . rmet)
+  isft (tap-hold-release $tap-timeout-zero $hold-timeout @oss @oss) ;; intelli-shift, to make sure that it is not relevant which of the bottom-row mod keys is held first, 
+                                                             ;; without you would need always to hold the shift-key first for modifier combos including shift.
+
+;; Emergency mod release - e.g. assign to a rarely-used position
+relmod (multi (release-key lmet) (release-key rmet) (release-key lctl) (release-key rctl) (release-key lalt) (release-key ralt) (release-key lsft) (release-key rsft))
+
+)
+
+;; ================================ character definitions part 2 ==============================
+
+(defalias
+
+  ;; special chars - AltGr keycodes on US International (no unicode / no WinCompose needed), see  [1] for implementation notes
+  ss    (multi ralt s)          ;; ß
+  mu    (multi ralt m)          ;; µ
+  deg   (multi ralt S-;)        ;; °  (AltGr+:)
+  pow1  (multi ralt S-1)        ;; ¹  (AltGr+!)
+  pow2  (multi ralt 2)          ;; ²
+  pow3  (multi ralt 3)          ;; ³
+  euro  (multi ralt 5)          ;; €
+  pounds (multi ralt S-4)       ;; £  (AltGr+$)
+  yen   (multi ralt -)          ;; ¥
+
+;; [1] Explanation: why ralt alone is not working here
+;; ralt is not a valid action type in Kanata's defalias context. In Kanata, ralt is a key name
+;; (usable in layers and macros), but inside defalias you need to wrap it as an action.
+;; The correct form is (macro ralt s) — or more precisely, since you want a chorded keypress
+;; not a sequence, you need (multi ralt s).
+;; macro fires keys in sequence (one after another), multi fires them simultaneously. 
+;; For AltGr combinations you want simultaneous, so multi is correct.
+
+  circonflex (macro S-6 spc)    ;; ^ non-dead: S-6 is dead circumflex on US Intl, space resolves it
+  tilde      (macro S-grv spc)  ;; ~ non-dead: S-grv is dead tilde on US Intl, space resolves it
+
+  ced   (multi ralt ,)          ;; ç  -- safe: defoverride uses lsft+, not ralt+,
+
+  ;; & % { } # | are standard shifted keycodes, no AltGr or unicode needed
+  ampersand    S-7
+  percent      S-5
+  curlbraceopen  S-[
+  curlbraceclose S-]
+  hashtag      S-3
+  pipe         S-\
+
+  ;; < and > cannot use S-, and S-. because defoverrides intercepts lsft+, and lsft+.
+  ;; Solution: use rsft instead — defoverrides explicitly only triggers on lsft, 
+  ;; so rsft bypasses the override safely.
+  ;; This is the same pattern already used for RS-9 on the sym layer.
+  less    (multi rsft ,)        ;; <
+  greater (multi rsft .)        ;; >
+
+  doublequote (macro S-' spc)   ;; " non-dead
+
+
+  ;; Umlauts — replace unicode with AltGr keycodes inside fork
+  ;; fork syntax: (fork <unshifted-action> <shifted-action> <shift-keys>)
+  ae  (fork (multi ralt q)   (multi ralt S-q)   (lsft rsft))   ;; ä / Ä
+  oe  (fork (multi ralt p)   (multi ralt S-p)   (lsft rsft))   ;; ö / Ö
+  ue  (fork (multi ralt y)   (multi ralt S-y)   (lsft rsft))   ;; ü / Ü
+
+  ;; ë and ï have no AltGr shortcut on US International — keep as dead-key macros
+  ;; suppress shift first, send dead-", then letter (with or without shift)
+  etr (fork (macro S-' e)   (macro S-' S-e)   (lsft rsft))   ;; ë / Ë
+  itr (fork (macro S-' i)   (macro S-' S-i)   (lsft rsft))   ;; ï / Ï
+
+)
+
+;; Swap/ assign some characters, when shifted/ unshifted (from US International layout to the ENDe position) - shift-override part 3
+;; using only left-shift here and as the switch in all layers, so I can use right-shift to still access the original function of a key, 
+;; without unwanted recursion of the defoverride
+(defoverrides
+  (=) (lsft =)       ;; swap = and + (first part)
+  (lsft =) (=)       ;; swap = and + (second part)
+  (lsft .) (lsft ;)  ;; output : on shifted .-key (ENDe-positon)
+  (lsft ,) (;)       ;; output ; on shifted ,-key (ENDe-position) 
+  (lsft 8) (lsft 7)  ;; output & on the shifted 8-key (looks similar, easy to remember)
+  (lsft 9) (lsft 8)  ;; output * on the shifted 9-key, on the symbol layer RS-9 is used instead of just R-9 to access the open bracket (
+                     ;; without a circular refernce to wrongly output *
+ )
