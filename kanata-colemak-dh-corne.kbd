@@ -1,0 +1,224 @@
+#|
+anymak:Colemak-DH Corne -- anymak Colemak-DH for Corne v4.1 (CRKBD, 42-key split)
+
+Targets a Corne v4.1 running stock QWERTY QMK firmware.
+Provides the same physical key mapping as the ISO variant, minus the row stagger.
+
+Column-by-column mapping (Corne QWERTY keycode → ISO physical position → anymak function)
+
+  Bottom row left:
+    Corne lsft  ↔  ISO lsft          → @isft  (shift / one-shot shift)
+    Corne z     ↔  ISO IntlBackslash → @zsft  (Z tap + shift hold; the Colemak Z position)
+    Corne x     ↔  ISO QWERTY z      → @xwin  (X tap, Win hold)
+    Corne c     ↔  ISO QWERTY x      → @calt  (C tap, Alt hold)
+    Corne v     ↔  ISO QWERTY c      → @dctrl (D tap, Ctrl hold)
+    Corne b     ↔  ISO QWERTY v      → v      (plain V)
+    (ISO QWERTY b → XX — no Corne key at that column, was inactive anyway)
+
+  Bottom row right:
+    Corne esc   ↔  ISO rsft          → XX (base/shifted/sym) / @relmod (nav)
+
+  Home row left pinky:
+    Corne lctl  ↔  ISO caps          → @sym (one-shot sym layer)
+
+  Top row right corner:
+    Corne bspc  ↔  ISO [             → bspc (kept as backspace)
+
+Physical escape is accessible via SpaceFN: hold Space, then tap Space.
+Number-row sym features (€ ² ³ £ ¥ etc.) require a QMK layer on the Corne firmware —
+they are not available here because the Corne has no number row.
+
+Second spacefn thumb key: configure one extra Corne thumb key in QMK to send KC_F20;
+it will then also activate @spacefn (already wired to f20 at the bottom of this file).
+
+Version 1 | 2026-05-05
+Derived from kanata-colemak-dh-iso.kbd
+|#
+
+;; ======================================= Setup ======================================
+
+(defcfg
+  process-unmapped-keys yes
+  concurrent-tap-hold yes
+)
+
+(defvirtualkeys alt lalt)
+
+;;
+;; Corne v4.1 keycodes sent to the OS by the stock QWERTY QMK firmware:
+;;
+;;  tab  q    w    e    r    t   |   y    u    i    o    p    bspc
+;;  lctl a    s    d    f    g   |   h    j    k    l    ;    '
+;;  lsft z    x    c    v    b   |   n    m    ,    .    /    esc
+;;       lmet      spc           |        ret       ralt
+;;  f20  (optional: program one extra thumb key in QMK as KC_F20)
+;;
+(defsrc
+  tab  q  w  e  r  t              y  u  i  o  p  bspc
+  lctl a  s  d  f  g              h  j  k  l  ;  '
+  lsft z  x  c  v  b              n  m  ,  .  /  esc
+  lmet           spc                  ret       ralt
+  f20
+)
+
+;; ============================ layers ================================
+
+(deflayer colemak_dh ;; base layer
+  esc  q  @w_del  @f_ret  p  b                 j  (chord chords_colemak_dh l)  (chord chords_colemak_dh u)  (chord chords_colemak_dh y)  ;  bspc
+  @sym a  r  s  t  g                           m  n  e  i  o  @sym
+  @isft  @zsft  @xwin  @calt  @dctrl  v        k  @hctrl  @commaalt  @dotwin  @isft  XX
+  lmet           @spacefn                       ret       ralt
+  @spacefn
+)
+
+;; Shifted layer: mostly a copy of base, used to override S-7 (^) and S-0 (~) from
+;; dead keys to plain characters, and to strip hold-mod aliases from bottom-row keys
+;; so that shifted combos like Shift+X work reliably.
+(deflayer shifted
+  esc  q  w  f  p  b                           j  l  u  y  ;  bspc
+  @sym a  r  s  t  g                           m  n  e  i  o  @sym
+  @isft  @zsft  x  c  d  v                     k  h  ,  .  @isft  XX
+  lmet           @spacefn                       ret       ralt
+  @spacefn
+)
+
+(deflayer symlayer ;; symbols and diacritics
+  S-`  @capsword  S-2  @oe  @mu  @deg          \  [  ]  '  grv  @ced
+  XX   @etr  @itr  @ae  @ue  @ss               /  RS-9  S-0  S-=  -  S-9
+  lsft  lsft  XX  @curlbraceopen  @curlbraceclose  XX    @pipe  S-1  S-/  =  S--  XX
+  XX             spc                            XX        XX
+  spc
+)
+
+;; Navigation layer on space key (SpaceFN).
+(deflayer navigation
+  C-y  C-f  C-w  @newtab  C-S-tab  C-tab       menu  pgdn  return  ins  pgup  XX
+  C-z  M-S-f  C-c  @alttab  @paste  C-x        left  down  up  right  bspc  C-bspc
+  lsft  lsft  C-a  tab  A-left  A-right         home  C-left  del  C-right  @end_sft  @relmod
+  XX             esc                             XX        XX
+  XX
+)
+
+;; =============================== global variables ==================================
+
+(defvar
+  hold-timeout     220
+  tap-timeout      220
+  tap-timeout-zero   0
+
+  hold-timeout-nav 200
+
+  one-shot-timeout 2500
+  capsword-timeout 2000
+  combo-timeout       6
+)
+
+;; ================================ Combos ==================================
+;; Three-finger chord: L+U+Y (right index/middle/ring) → Enter.
+(defchords chords_colemak_dh $combo-timeout
+  (l)     l
+  (u)     u
+  (y)     y
+  (l u y) ret
+)
+
+;; ================================ keys definitions ==================================
+
+(defalias
+
+  ;; base-layer hold-actions for one-handed use
+  f_ret (tap-hold $tap-timeout-zero $hold-timeout f Enter)
+  w_del (tap-hold $tap-timeout-zero $hold-timeout w Delete)
+
+  ;; SpaceFN navigation layer
+  spacefn (tap-hold-release $tap-timeout-zero $hold-timeout-nav spc
+  (multi
+    (on-press release-virtualkey alt)
+    (layer-while-held navigation)
+    (on-release release-virtualkey alt)
+  ))
+
+  alttab (macro (on-press press-virtualkey alt) 10 tab)
+
+  paste  (tap-hold $tap-timeout-zero $hold-timeout C-v A-C-S-v)
+  newtab (tap-hold $tap-timeout-zero $hold-timeout C-t C-S-a)
+
+  capsword (caps-word $capsword-timeout)
+
+  end_sft (tap-hold-release $tap-timeout-zero $hold-timeout end lsft)
+
+  ;; One-shot keys
+  oss (multi (one-shot $one-shot-timeout (layer-while-held shifted)) (one-shot-press-pcancel $one-shot-timeout lsft))
+  sym (one-shot-press-pcancel $one-shot-timeout (layer-while-held symlayer))
+
+  ;; Apostrophe / double-quote
+  quote (fork
+    (macro (unmod ') spc)
+    (multi (release-key lsft) (release-key rsft) (macro S-' spc))
+    (lsft rsft))
+
+  ;; Bottom-row mods
+  ;; Corne z  ↔ ISO IntlBackslash: Colemak Z + shift
+  zsft   (tap-hold-release $tap-timeout $hold-timeout z @oss)
+  ;; Corne x  ↔ ISO QWERTY z
+  xwin   (tap-hold-release $tap-timeout $hold-timeout x lmet)
+  ;; Corne c  ↔ ISO QWERTY x
+  calt   (tap-hold-release $tap-timeout $hold-timeout c lalt)
+  ;; Corne v  ↔ ISO QWERTY c
+  dctrl  (tap-hold-release $tap-timeout $hold-timeout d lctl)
+  ;; Right side
+  hctrl    (tap-hold-release $tap-timeout $hold-timeout h rctl)
+  commaalt (tap-hold-release $tap-timeout $hold-timeout , lalt)
+  dotwin   (tap-hold-release $tap-timeout $hold-timeout . rmet)
+  isft     (tap-hold-release $tap-timeout-zero $hold-timeout @oss @oss)
+
+  ;; Emergency modifier release (nav layer, esc position)
+  relmod (multi (release-key lmet) (release-key rmet) (release-key lctl) (release-key rctl) (release-key lalt) (release-key ralt) (release-key lsft) (release-key rsft))
+
+)
+
+;; ================================ character definitions ==============================
+
+(defalias
+
+  ss    (multi ralt s)          ;; ß
+  mu    (multi ralt m)          ;; µ
+  deg   (multi ralt S-;)        ;; °
+  pow1  (multi ralt S-1)        ;; ¹
+  pow2  (multi ralt 2)          ;; ²
+  pow3  (multi ralt 3)          ;; ³
+  euro  (multi ralt 5)          ;; €
+  pounds (multi ralt S-4)       ;; £
+  yen   (multi ralt -)          ;; ¥
+
+  circonflex (macro S-6 spc)    ;; ^ non-dead
+  tilde      (macro S-grv spc)  ;; ~ non-dead
+
+  ced   (multi ralt ,)          ;; ç
+
+  curlbraceopen  S-[
+  curlbraceclose S-]
+  pipe         S-\
+
+  less    (multi rsft ,)        ;; <
+  greater (multi rsft .)        ;; >
+
+  doublequote (macro S-' spc)   ;; "
+
+  ae  (fork (multi ralt q)   (multi ralt S-q)   (lsft rsft))   ;; ä / Ä
+  oe  (fork (multi ralt p)   (multi ralt S-p)   (lsft rsft))   ;; ö / Ö
+  ue  (fork (multi ralt y)   (multi ralt S-y)   (lsft rsft))   ;; ü / Ü
+
+  etr (fork (macro S-' e)   (macro S-' S-e)   (lsft rsft))   ;; ë / Ë
+  itr (fork (macro S-' i)   (macro S-' S-i)   (lsft rsft))   ;; ï / Ï
+
+)
+
+(defoverrides
+  (=) (lsft =)
+  (lsft =) (=)
+  (lsft .) (lsft ;)  ;; : on shifted .
+  (lsft ,) (;)       ;; ; on shifted ,
+  (lsft 8) (lsft 7)  ;; & on shifted 8 (harmless on Corne — no number row)
+  (lsft 9) (lsft 8)  ;; * on shifted 9 (harmless on Corne — no number row)
+)

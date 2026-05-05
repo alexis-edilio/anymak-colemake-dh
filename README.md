@@ -5,6 +5,7 @@ This document explains every intentional difference between [kanata.kbd](kanata.
 - The ISO variant is [kanata-colemak-dh-iso.kbd](kanata-colemak-dh-iso.kbd#L1).
 - The ANSI companion is [kanata-colemak-dh-ansi.kbd](kanata-colemak-dh-ansi.kbd#L1).
 - The older [kanata-colemak-dh.kbd](kanata-colemak-dh.kbd#L1) file is kept as a content-identical ISO alias.
+- The Corne v4.1 variant is [kanata-colemak-dh-corne.kbd](kanata-colemak-dh-corne.kbd#L1).
 
 The short version is simple:
 
@@ -373,3 +374,264 @@ The variant file is best understood as:
 - A Colemak-DH alpha remap placed inside that structure
 
 So the correct mental model is not "brand new Colemak-DH config". It is "the anymak config, with the alpha-producing keys and their dependent tap aliases rewritten for Colemak-DH".
+
+---
+
+## 10. Corne v4.1 variant
+
+File: [kanata-colemak-dh-corne.kbd](kanata-colemak-dh-corne.kbd#L1)
+
+This variant targets a **Corne v4.1 (CRKBD) running stock QWERTY QMK firmware**. It provides the same physical key mapping as the ISO variant, so a user who already knows the ISO layout can switch to a Corne without relearning any key positions. The only difference is the absence of physical row stagger.
+
+### 10.1 Why a separate file is necessary
+
+Neither the ISO nor the ANSI file can be loaded on a Corne as-is and give the correct result. There are two reasons.
+
+**Reason 1 — The Corne has no `IntlBackslash` key.**
+
+The ISO file places Colemak Z (as `@zsft`) on `IntlBackslash`, the ISO extra key between the left Shift and the QWERTY Z key. The Corne has no such key. If the ISO file is loaded unchanged, the Colemak Z position is simply unreachable.
+
+The ANSI file moves `@zsft` onto physical left Shift instead. That gives you Colemak Z on the correct finger, but physical left Shift is no longer a plain shift key. That is intentional for ANSI, where there is nothing else to put on that column, but it is the wrong mapping for users coming from ISO.
+
+The Corne solution is to apply a **one-column inward shift** to the entire bottom-left block: the key that sends `z` in QWERTY (second from the left on the Corne bottom row) takes over the role that `IntlBackslash` played on ISO. Every key further inward shifts one column to match.
+
+**Reason 2 — The Corne's `defsrc` is structurally different.**
+
+The Corne has 42 keys. A full ISO keyboard has well over 80. The keys missing from the Corne that are referenced in the ISO or ANSI `defsrc` include:
+
+- The entire number row (`grv 1 2 3 4 5 6 7 8 9 0 - =`)
+- Bracket and backslash keys (`[ ] \`)
+- The Caps Lock key (the Corne home-row left pinky sends `lctl` instead)
+- The right Shift key (the Corne bottom-row right pinky sends `esc` instead)
+- `rmet` and `rctl`
+
+Without a matching `defsrc`, Kanata cannot intercept these positions correctly. A dedicated file with a Corne-specific `defsrc` is the only clean solution.
+
+### 10.2 The one-column inward shift
+
+This is the design principle that makes the Corne config match ISO muscle memory.
+
+On an ISO keyboard the bottom-left block has seven physical columns:
+
+```
+col 0   col 1          col 2   col 3   col 4   col 5   col 6
+lsft    IntlBackslash  z       x       c       v       b
+```
+
+On the Corne the same block has six physical columns, with no `IntlBackslash`:
+
+```
+col 0   col 1   col 2   col 3   col 4   col 5
+lsft    z       x       c       v       b
+```
+
+The column-to-function mapping in the Corne file therefore becomes:
+
+| Corne QWERTY keycode | ISO physical column | anymak function |
+| --- | --- | --- |
+| `lsft` (col 0) | `lsft` (col 0) | `@isft` — shift |
+| `z` (col 1) | `IntlBackslash` (col 1) | `@zsft` — Colemak Z + shift |
+| `x` (col 2) | QWERTY `z` (col 2) | `@xwin` — X, hold Win |
+| `c` (col 3) | QWERTY `x` (col 3) | `@calt` — C, hold Alt |
+| `v` (col 4) | QWERTY `c` (col 4) | `@dctrl` — D, hold Ctrl |
+| `b` (col 5) | QWERTY `v` (col 5) | `v` — plain V |
+| *(no key)* | QWERTY `b` (col 6) | was `XX` in ISO anyway |
+
+The right side bottom row is identical to the ISO file (`k @hctrl @commaalt @dotwin @isft`), with one addition: the Corne's bottom-right `esc` key occupies the position that `rsft` holds on ISO. Since ISO maps `rsft` to `XX`, the Corne maps `esc` to `XX` in the same layers, and to `@relmod` in the navigation layer (same role ISO's `rsft` had in nav).
+
+### 10.3 Corne `defsrc`
+
+Source: [kanata-colemak-dh-corne.kbd](kanata-colemak-dh-corne.kbd#L56)
+
+```
+tab  q  w  e  r  t              y  u  i  o  p  bspc
+lctl a  s  d  f  g              h  j  k  l  ;  '
+lsft z  x  c  v  b              n  m  ,  .  /  esc
+lmet           spc                  ret       ralt
+f20
+```
+
+Key differences from the ISO `defsrc`:
+
+| ISO `defsrc` entry | Corne `defsrc` entry | Reason |
+| --- | --- | --- |
+| `grv 1 2 3 4 5 6 7 8 9 0 - =` number row | *(absent)* | Corne has no number row |
+| `[ ] \` | *(absent)* | Corne has no bracket keys |
+| `caps` (home row left pinky) | `lctl` | Corne firmware sends `lctl` at that position |
+| `rsft` (bottom row right pinky) | `esc` | Corne firmware sends `esc` at that position |
+| `bspc` (number row, right end) | `bspc` (top row, right end) | Corne's backspace is at the top-right corner of the alpha block |
+| `lalt rmet rctl` | *(absent)* | Corne default firmware has no dedicated keys for these |
+| `ret` (end of home row) | `ret` (thumb cluster) | Same keycode, different physical location |
+| `f20` | `f20` | Optional: configure one extra Corne thumb key in QMK as `KC_F20` |
+
+### 10.4 Base layer
+
+Source: [kanata-colemak-dh-corne.kbd](kanata-colemak-dh-corne.kbd#L66)
+
+The base layer output is identical to the ISO file for every key that exists on both keyboards. The changes are only in how the Corne's firmware-specific keycodes are remapped to anymak functions.
+
+#### Top row
+
+| Physical key (Corne QWERTY) | ISO output | Corne output | Note |
+| --- | --- | --- | --- |
+| `tab` | `esc` | `esc` | Unchanged |
+| `q` | `q` | `q` | Unchanged |
+| `w` | `@w_del` | `@w_del` | Unchanged |
+| `e` | `@f_ret` | `@f_ret` | Unchanged |
+| `r` | `p` | `p` | Unchanged |
+| `t` | `b` | `b` | Unchanged |
+| `y` | `j` | `j` | Unchanged |
+| `u` | chord `l` | chord `l` | Unchanged |
+| `i` | chord `u` | chord `u` | Unchanged |
+| `o` | chord `y` | chord `y` | Unchanged |
+| `p` | `;` | `;` | Unchanged |
+| `bspc` | `[` *(ISO `[` key)* | `bspc` | Corne `bspc` kept as backspace; ISO `[` bracket irrelevant on Corne |
+
+The `] \` and `XX del` positions in the ISO top row do not exist on the Corne and are simply absent.
+
+#### Home row
+
+| Physical key (Corne QWERTY) | ISO `defsrc` key | ISO output | Corne output | Note |
+| --- | --- | --- | --- | --- |
+| `lctl` (left pinky) | `caps` | `@sym` | `@sym` | Corne sends `lctl`, intercepted and mapped to `@sym` |
+| `a` | `a` | `a` | `a` | Unchanged |
+| `s` | `s` | `r` | `r` | Unchanged |
+| `d` | `d` | `s` | `s` | Unchanged |
+| `f` | `f` | `t` | `t` | Unchanged |
+| `g` | `g` | `g` | `g` | Unchanged |
+| `h` | `h` | `m` | `m` | Unchanged |
+| `j` | `j` | `n` | `n` | Unchanged |
+| `k` | `k` | `e` | `e` | Unchanged |
+| `l` | `l` | `i` | `i` | Unchanged |
+| `;` | `;` | `o` | `o` | Unchanged |
+| `'` | `'` | `@sym` | `@sym` | Unchanged |
+
+The ISO home row also has a trailing `ret` entry (the physical Return key on a full keyboard). The Corne has no Return in the home row; its `ret` comes from the thumb cluster. Since Kanata matches by keycode rather than position, the thumb `ret` is still intercepted and passes through correctly. The dedicated `ret` entry in the Corne `defsrc` is in the mods row instead.
+
+The `\` key (end of the ISO home row on some layouts) does not exist on the Corne and is absent.
+
+#### Bottom row
+
+This is where the one-column inward shift applies. See the full table in section 10.2.
+
+| Physical key (Corne QWERTY) | ISO equivalent | Corne output | Note |
+| --- | --- | --- | --- |
+| `lsft` | `lsft` | `@isft` | Shift, unchanged from ISO |
+| `z` | `IntlBackslash` | `@zsft` | Colemak Z + shift — **column-shifted inward** |
+| `x` | QWERTY `z` | `@xwin` | X + Win — column-shifted |
+| `c` | QWERTY `x` | `@calt` | C + Alt — column-shifted |
+| `v` | QWERTY `c` | `@dctrl` | D + Ctrl — column-shifted |
+| `b` | QWERTY `v` | `v` | Plain V — column-shifted |
+| *(no key)* | QWERTY `b` | `XX` | Absent; was inactive on ISO anyway |
+| `n` | `n` | `k` | Unchanged |
+| `m` | `m` | `@hctrl` | Unchanged |
+| `,` | `,` | `@commaalt` | Unchanged |
+| `.` | `.` | `@dotwin` | Unchanged |
+| `/` | `/` | `@isft` | Right shift, unchanged |
+| `esc` | `rsft` | `XX` | Corne sends `esc`; blocked in base layer to match ISO `rsft` → `XX` |
+
+The physical escape key is accessible via SpaceFN: hold Space, then tap Space.
+
+#### Modifier/thumb row
+
+| Corne keycode | ISO equivalent | Corne output |
+| --- | --- | --- |
+| `lmet` | `lmet` | `lmet` |
+| `spc` | `spc` | `@spacefn` |
+| `ret` | `ret` (end of home row on ISO) | `ret` |
+| `ralt` | `ralt` | `ralt` |
+| `f20` | `f20` | `@spacefn` |
+
+`lalt` is not a physical Corne key in default QMK firmware. Left Alt is accessible via the `@calt` hold action on the Corne `c` key (Colemak C position).
+
+### 10.5 Shifted layer
+
+Source: [kanata-colemak-dh-corne.kbd](kanata-colemak-dh-corne.kbd#L77)
+
+The shifted layer follows the same column-shift logic as the base layer. No behavioral changes relative to the ISO shifted layer, only the structural `defsrc` adaptations described above.
+
+Notable row-by-row:
+
+- **Top row:** `bspc` stays `bspc` (not `[` as in ISO `[` position); `] \` positions absent.
+- **Home row:** `lctl` → `@sym` (same as ISO `caps` → `@sym`); trailing `ret` and `\` absent.
+- **Bottom row:** `@isft @zsft x c d v` on the left (column-shifted), `k h , . @isft XX` on the right (matching ISO exactly). The Corne `esc` → `XX`.
+- The `@circonflex` and `@tilde` overrides for the number row (ISO `7` and `0`) are absent because the Corne has no number row. `^` and `~` remain available via their sym-layer dead-key macros (`S-6 spc` and `S-grv spc`).
+
+### 10.6 Symbol layer
+
+Source: [kanata-colemak-dh-corne.kbd](kanata-colemak-dh-corne.kbd#L85)
+
+The symbol layer output is identical to the ISO file for every position that exists on both keyboards. The structural differences are:
+
+| ISO sym row | ISO contents | Corne adaptation |
+| --- | --- | --- |
+| Number row | `@pow1 @pow2 @pow3 @euro @pounds @yen S-6 @less @greater S-grv` | **Absent.** The Corne has no number row. `€ £ ¥ ¹ ² ³` and the bracket-area shortcuts are unreachable from the Corne without a QMK firmware layer. |
+| Top alpha row | `S-\` ` @capsword S-2 @oe @mu @deg \ [ ] ' grv @ced XX XX` | Same content. `XX XX` (for `] \`) absent. The `bspc` position (Corne top-right) → `@ced` (ç), matching the ISO `[` → `@ced` ergonomic position. |
+| Home row | `XX @etr @itr @ae @ue @ss / RS-9 S-0 S-= - S-9 XX` | Same content. Trailing `XX` (for ISO trailing `ret`) absent. The `lctl` position (Corne home-row left pinky) → `XX`, matching ISO `caps` → `XX`. |
+| Bottom row | `lsft lsft XX @curlbraceopen @curlbraceclose XX @pipe S-1 S-/ = S-- XX` | Left side column-shifted: `lsft lsft XX @curlbraceopen @curlbraceclose XX` uses `lsft z x c v b` keycodes. Right side identical. Corne `esc` → `XX`. |
+| Mods row | `XX XX XX spc XX XX XX` | `XX spc XX XX` for `lmet spc ret ralt`. |
+
+### 10.7 Navigation layer
+
+Source: [kanata-colemak-dh-corne.kbd](kanata-colemak-dh-corne.kbd#L94)
+
+The navigation layer output is identical to the ISO file for every position that exists on both keyboards.
+
+| ISO nav row | ISO contents | Corne adaptation |
+| --- | --- | --- |
+| Number row | `XX f1–f12 XX` | **Absent.** F-keys are unreachable from the Corne without a QMK firmware layer. |
+| Top alpha row | `C-y C-f C-w @newtab C-S-tab C-tab menu pgdn return ins pgup XX XX XX` | Same left six and right five. `bspc` position → `XX` (matching ISO `[` → `XX`). `] \` positions absent. |
+| Home row | `C-z M-S-f C-c @alttab @paste C-x left down up right bspc C-bspc XX` | Same content. `lctl` → `C-z` (matching ISO `caps` → `C-z`). Trailing `XX` (for ISO `ret`) absent. `\` position absent. |
+| Bottom row | `lsft lsft C-a tab A-left A-right XX home C-left del C-right @end_sft @relmod` | Left side column-shifted: `lsft lsft C-a tab A-left A-right` uses `lsft z x c v b` keycodes. Right side identical. Corne `esc` → `@relmod` (matching ISO `rsft` → `@relmod`). |
+| Mods row | `XX XX XX esc XX XX XX` | `XX esc XX XX` for `lmet spc ret ralt`. SpaceFN hold + Space tap still produces Escape. |
+
+### 10.8 Aliases, timing, combos, and overrides
+
+Source: [kanata-colemak-dh-corne.kbd](kanata-colemak-dh-corne.kbd#L104)
+
+These blocks are identical to the ISO file in all behavioral respects:
+
+- `defvar` timing block — [kanata-colemak-dh-corne.kbd](kanata-colemak-dh-corne.kbd#L104)
+- `defchords` Enter chord (`l u y` → `ret`) — [kanata-colemak-dh-corne.kbd](kanata-colemak-dh-corne.kbd#L118)
+- `defalias` for spacefn, alttab, paste, newtab, capsword, end\_sft, oss, sym, quote, zsft, xwin, calt, dctrl, hctrl, commaalt, dotwin, isft, relmod — [kanata-colemak-dh-corne.kbd](kanata-colemak-dh-corne.kbd#L127)
+- Character aliases (umlauts, dead-key helpers, AltGr symbols, punctuation) — [kanata-colemak-dh-corne.kbd](kanata-colemak-dh-corne.kbd#L182)
+- `defoverrides` — [kanata-colemak-dh-corne.kbd](kanata-colemak-dh-corne.kbd#L217)
+
+The `defoverrides` entries for `(lsft 8)` and `(lsft 9)` will never trigger on the Corne (no number row), but they are kept for completeness and are harmless.
+
+### 10.9 What the Corne config cannot provide
+
+These ISO features are structurally impossible without changes to QMK firmware:
+
+| Feature | ISO access | Corne status |
+| --- | --- | --- |
+| `€ £ ¥` (euro, pound, yen) | Sym layer + number row | Unreachable — no number row |
+| `¹ ² ³` (superscripts) | Sym layer + number row | Unreachable — no number row |
+| F1–F12 | Nav layer + number row | Unreachable — no number row |
+| `^` via shifted-number override | Shifted layer + `7` key | Unreachable — no `7` key; use sym-layer macro (`S-6 spc`) instead |
+| `~` via shifted-number override | Shifted layer + `0` key | Unreachable — no `0` key; use sym-layer macro (`S-grv spc`) instead |
+| Physical escape key | Bottom-right `esc` passthrough | Blocked (`XX`) in base; use SpaceFN (hold Space → tap Space) |
+| Left Alt as a standalone thumb key | `lalt` in mods row | Absent from Corne default firmware; use `@calt` hold on Colemak C position |
+
+### 10.10 Quick audit guide
+
+If you want to verify that the Corne config matches the ISO config in all meaningful ways, these are the only sections that differ structurally:
+
+- `defsrc` — [kanata-colemak-dh-corne.kbd](kanata-colemak-dh-corne.kbd#L56) vs [kanata-colemak-dh-iso.kbd](kanata-colemak-dh-iso.kbd#L126)
+- Base layer — [kanata-colemak-dh-corne.kbd](kanata-colemak-dh-corne.kbd#L66) vs [kanata-colemak-dh-iso.kbd](kanata-colemak-dh-iso.kbd#L141)
+- Shifted layer — [kanata-colemak-dh-corne.kbd](kanata-colemak-dh-corne.kbd#L77) vs [kanata-colemak-dh-iso.kbd](kanata-colemak-dh-iso.kbd#L157)
+- Symbol layer — [kanata-colemak-dh-corne.kbd](kanata-colemak-dh-corne.kbd#L85) vs [kanata-colemak-dh-iso.kbd](kanata-colemak-dh-iso.kbd#L166)
+- Navigation layer — [kanata-colemak-dh-corne.kbd](kanata-colemak-dh-corne.kbd#L94) vs [kanata-colemak-dh-iso.kbd](kanata-colemak-dh-iso.kbd#L175)
+
+Everything else — timing, aliases, combos, character definitions, overrides — is identical.
+
+### 10.11 Summary
+
+The Corne variant is best understood as:
+
+- The ISO variant, with a Corne-specific `defsrc` replacing the full-keyboard one.
+- The bottom-left block shifted one column inward so the Corne `z` keycode takes over the `IntlBackslash` role.
+- The home-row left-pinky `lctl` intercepted and mapped to `@sym`, matching what `caps` does on ISO.
+- The bottom-right `esc` intercepted and blocked in base layers, matching what `rsft` does on ISO.
+- The number row and bracket keys absent from all layers, because the Corne has none.
+- All timing, navigation, symbol, modifier, and helper logic exactly the same as the ISO variant.
